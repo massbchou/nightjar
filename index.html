@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>...</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/touch.css">
+</head>
+<body>
+<div id="app"></div>
+<!-- core -->
+<script src="js/core/g.js"></script>
+<script src="js/core/playlog.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/build.js"></script>
+<script src="js/core/player.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/music.js"></script>
+<script src="js/core/loop.js"></script>
+<script src="js/core/debug.js"></script>
+<script src="js/core/shop.js"></script>
+<script src="js/core/secrets.js"></script>
+<script src="js/core/buffs.js"></script>
+<script src="js/core/cast.js"></script>
+<!-- content: scenes, world, data. ADD NEW CONTENT FILES HERE (order: data before tabs that use it). -->
+<script src="js/scenes/attic.js"></script>
+<script src="js/content/notes-core.js"></script>
+<script src="js/scenes/satchel.js"></script>
+<script src="js/scenes/notes.js"></script>
+<script src="js/scenes/options.js"></script>
+<script src="js/scenes/ending.js"></script>
+<script src="js/content/cauldron.js"></script>
+<script src="js/world/engine.js"></script>
+<script src="js/world/zones/_testzone.js"></script>
+<script src="js/world/tab-outside.js"></script>
+<script src="js/scenes/worldmap.js"></script>
+<script src="js/content/items-shared.js"></script>
+<script src="js/content/summit.js"></script>
+<script src="js/content/postgame.js"></script>
+<script src="js/content/sky.js"></script> <!-- the post-game day and night (docs/wiki/42-twilight.md) -->
+<script src="js/content/mapkit.js"></script>
+<script src="js/content/meadow.js"></script>
+<script src="js/content/twilight.js"></script> <!-- the twilight glade, through the fairy ring at sunset (docs/wiki/42-twilight.md) -->
+<script src="js/content/forest.js"></script>
+<script src="js/content/hollow.js"></script>
+<script src="js/content/house.js"></script>
+<script src="js/content/village.js"></script>
+<script src="js/content/well.js"></script>
+<script src="js/content/lake.js"></script>
+<script src="js/content/bell.js"></script>
+<script src="js/content/hills.js"></script>
+<script src="js/content/mine.js"></script>
+<script src="js/content/economy.js"></script> <!-- drops, wishes, the fund, tempering: after every zone (51-bosses-economy.md) -->
+<script src="js/content/item-meta.js"></script> <!-- satchel categories + art for every item (checked at boot) -->
+<script src="js/content/works-tuning.js"></script> <!-- the lantern works (docs/wiki/53-works.md): numbers, economy, then the place -->
+<script src="js/content/works-eve-tuning.js"></script> <!-- the evening round (docs/wiki/54-works-evening.md): before works-core, whose fresh() adds `eve` -->
+<script src="js/content/works-eve-core.js"></script>
+<script src="js/content/works-core.js"></script>
+<script src="js/content/works.js"></script>
+<script src="js/content/works-eve.js"></script> <!-- the hall, the yard, the lamp-houses, the round book, dawn -->
+<script src="js/content/works-under.js"></script> <!-- the undercroft -->
+<script src="js/content/works-sandcut.js"></script> <!-- the sand cut and the spar face in mine3 -->
+<script src="js/content/music-tracks.js"></script> <!-- which music plays where (docs/wiki/16-music.md) -->
+<!-- @content-end -->
+<script src="js/core/touch.js"></script> <!-- on-screen pad on touch devices (10-tech-contract.md "Touch controls") -->
+<script src="js/main.js"></script>
+</body>
+</html>

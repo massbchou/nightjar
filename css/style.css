@@ -1,0 +1,158 @@
+:root{
+  --bg:#050507; --fg:#b9b4a8; --dim:#4a4740; --faint:#1c1b19; --ff:#f4d35e; --ffglow:#f4d35e88;
+  --accent:#e9c46a; --bad:#e76f51; --good:#8ab17d; --water:#3d6a8a; --panel:#0d0d10; --border:#2a2925;
+  --font: Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace;
+}
+body.dawn, :root:has(body.dawn){ --bg:#fbf6e9; --fg:#3a352c; --dim:#9a927f; --faint:#e8e0cb; --ff:#c07a00; --ffglow:#f4a26155;
+  --panel:#f3ecd9; --border:#d6cbb0; --water:#4a90b8; }
+/* "soft daylight" (options tab, flag softDay): after dawn the page stays dark, a little warmer than the night's */
+/* night after the ending (js/content/sky.js toggles body.night while it is dark out): the dark palette, as soft daylight */
+body.dawn.soft-day, :root:has(body.dawn.soft-day), body.dawn.night, :root:has(body.dawn.night){ --bg:#0c0b09; --fg:#c4bdae; --dim:#5a554b; --faint:#201e1a; --ff:#f4c862; --ffglow:#f4c86288;
+  --panel:#141310; --border:#34312a; --water:#3d6a8a; }
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.25;}
+html.fade, html.fade body{transition: background 6s ease, color 6s ease;}
+#app{max-width:980px;margin:0 auto;padding:16px;position:relative;}
+#top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;min-height:22px;}
+#counter{color:var(--fg);} #counter .ff{color:var(--ff);text-shadow:0 0 6px var(--ffglow);font-weight:normal;}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab{cursor:pointer;color:var(--dim);padding:0 4px;user-select:none;}
+.tab::before{content:'[';} .tab::after{content:']';}
+.tab:hover{color:var(--fg);} .tab.active{color:var(--accent);} .tab.new{color:var(--ff);animation:pulse 1.4s infinite;}
+@keyframes pulse{50%{opacity:.45}}
+#main{margin-top:12px;}
+.hidden{display:none!important;}
+pre{margin:0;font-family:var(--font);font-size:14px;line-height:1.15;white-space:pre;}
+.btn{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;padding:0 2px;margin:2px 4px 2px 0;}
+.btn::before{content:'[ ';color:var(--dim);} .btn::after{content:' ]';color:var(--dim);}
+.btn:hover{color:var(--accent);} .btn:disabled{color:var(--dim);cursor:default;}
+.btn.ffbtn:hover{color:var(--ff);text-shadow:0 0 6px var(--ffglow);}
+#toasts{position:fixed;right:16px;top:16px;align-items:flex-end;display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:50;}
+.toast{background:var(--panel);border:1px solid var(--border);padding:4px 8px;color:var(--fg);transition:opacity .8s;max-width:420px;}
+.toast.fade{opacity:0;}
+#dialog{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(760px,calc(100% - 32px));
+  background:var(--panel);border:1px solid var(--border);padding:10px 14px;display:flex;gap:16px;z-index:40;box-shadow:0 0 40px #000c;}
+.dlg-art{color:var(--fg);flex:none;} .dlg-body{flex:1;} .dlg-who{color:var(--accent);margin-bottom:4px;}
+.dlg-text{white-space:pre-wrap;margin-bottom:8px;}
+.c-ff{color:var(--ff);text-shadow:0 0 5px var(--ffglow);} .c-dim{color:var(--dim);} .c-bad{color:var(--bad);} .c-good{color:var(--good);}
+.c-acc{color:var(--accent);} .c-water{color:var(--water);}
+.panel{border:1px solid var(--border);padding:8px 10px;margin:8px 0;background:var(--panel);}
+.muted{color:var(--dim);}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+.clickable{cursor:pointer;}
+.clickable:hover{filter:brightness(1.6);}
+@media (max-width:600px){ html,body{font-size:12px;} pre{font-size:11px;} }
+
+/* ---- utility tab (options) + accessibility ---- */
+.tab.util{margin-left:10px;opacity:.75;}
+#tabs.only-utility .tab.util{opacity:.45;margin-left:0;}
+#tabs.only-utility .tab.util:hover{opacity:1;}
+body.reduce-flicker *, body.reduce-flicker *::before, body.reduce-flicker *::after{animation:none!important;}
+body.reduce-flicker .c-ff, body.reduce-flicker #counter .ff{text-shadow:none;}
+.btn.danger{color:var(--bad);}
+
+/* ---- satchel (js/scenes/satchel.js) ---- */
+.sx-subs{display:flex;gap:2px 6px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px;}
+.sx-tab{color:var(--dim);padding:0 2px;user-select:none;white-space:nowrap;}
+.sx-tab::before{content:'[ ';} .sx-tab::after{content:' ]';}
+.sx-tab:hover{color:var(--fg);} .sx-tab.active{color:var(--accent);} .sx-tab.none{opacity:.55;}
+.sx-tab.small::before{content:'[';} .sx-tab.small::after{content:']';}
+.sx-cats{margin:0 0 10px;}
+.sx-strip{display:flex;flex-wrap:wrap;gap:2px 3ch;padding:4px 0 6px;margin-bottom:10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.sx-body{display:flex;gap:18px;align-items:flex-start;}
+.sx-h{color:var(--dim);margin:10px 0 3px;} .sx-h:first-child{margin-top:0;}
+.sx-list{flex:0 1 46ch;min-width:34ch;}
+.sx-item{padding:1px 0;white-space:nowrap;} .sx-item.sel .sx-name{color:var(--accent);}
+.sx-item.sel::before{content:'>';position:absolute;margin-left:-1.5ch;color:var(--accent);}
+.sx-q{display:inline-block;width:5ch;text-align:right;margin-right:1ch;}
+.sx-tag{white-space:nowrap;}
+/* the side panel sits beside the list and sticks while the page scrolls, so it never covers the list
+   (the old description box was pinned above the list and overlapped it: owner screenshot) */
+.sx-side{flex:1;min-width:32ch;margin:0;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow-y:auto;box-sizing:border-box;}
+.sx-sidehead{margin-bottom:2px;} .sx-text{white-space:pre-wrap;margin:6px 0;line-height:1.35;}
+.sx-always{margin:0 0 10px;}
+.sx-btns{margin-top:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1ch;}
+.sx-art{margin:2px 0 8px;color:var(--fg);}
+/* paper doll: slot cards around the figure */
+/* ten slots (docs/wiki/33-items-v2.md section 2): head on top, feet below, four down each side of the figure */
+.sx-doll{display:grid;grid-template-columns:22ch 14ch 22ch;grid-template-areas:". head ." "neck fig light" "body fig jar" "hands fig hand" "ring fig offhand" ". feet .";gap:8px 10px;align-items:center;flex:none;}
+.sx-figure{grid-area:fig;justify-self:center;color:var(--fg);}
+.sx-slotcard{border:1px solid var(--border);padding:4px 8px;background:var(--panel);min-height:2.6em;overflow:hidden;}
+.sx-slotcard:hover{border-color:var(--dim);filter:none;} .sx-slotcard.active{border-color:var(--accent);}
+.sx-slotcard.active .sx-slotlbl{color:var(--accent);}
+.sx-at-head, .sx-at-feet{width:22ch;box-sizing:border-box;justify-self:center;}
+.sx-outfits{margin-top:12px;} .sx-outfits .sx-btns{margin-top:2px;}
+/* collection: cards for the permanent items you hold, then empty frames for the ones still to find */
+.sx-collhead{margin:0 0 4px;}
+.sx-coll{display:grid;grid-template-columns:repeat(auto-fill,minmax(24ch,1fr));gap:8px;flex:0 1 78ch;min-width:26ch;align-content:start;}
+.sx-card{border:1px solid var(--border);padding:6px 8px;min-height:7.5em;box-sizing:border-box;}
+.sx-card.sel{border-color:var(--accent);} .sx-card .sx-art{margin-bottom:4px;}
+.sx-cardname{color:var(--fg);line-height:1.25;} .sx-key{white-space:nowrap;}
+.sx-frame{border-style:dashed;opacity:.55;}
+.sx-slotname{white-space:normal;line-height:1.25;}
+.sx-pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(24ch,1fr));gap:8px;margin-top:6px;}
+.sx-piece{border:1px solid var(--border);padding:6px 8px;} .sx-piece.on{border-color:var(--ff);}
+.sx-piece .sx-art{margin-bottom:4px;} .sx-piecename{color:var(--fg);}
+.sx-piece .sx-text{margin:2px 0;}
+@media (max-width:760px){
+  .sx-body{flex-direction:column;}
+  .sx-side{position:static;max-height:none;width:100%;}
+  .sx-side-first{order:-1;}
+  .sx-list{flex:none;width:100%;min-width:0;}
+}
+@media (max-width:520px){
+  .sx-doll{grid-template-columns:1fr 1fr;grid-template-areas:"fig fig" "head neck" "body light" "hand offhand" "hands ring" "feet jar";width:100%;justify-items:stretch;}
+  .sx-doll > .sx-slotcard, .sx-at-head, .sx-at-feet{width:auto;justify-self:stretch;}   /* the head and feet cards are 22ch wide on the wide layout */
+}
+
+/* ---- field notes ---- */
+.nt-sub{margin:4px 0 8px;}
+.nt-index{min-width:220px;max-width:280px;}
+.nt-cat{color:var(--dim);margin:10px 0 2px;user-select:none;} .nt-cat:hover{color:var(--fg);} .nt-cat:first-child{margin-top:0;}
+.nt-entry{padding:1px 0 1px 2ch;} .nt-entry.active{color:var(--accent);}
+.nt-entry.active::before{content:'> ';margin-left:-2ch;}
+.nt-body{flex-wrap:wrap;align-items:flex-start;}
+.nt-page{flex:1;min-width:260px;max-width:560px;margin:0;min-height:8em;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow-y:auto;}
+.nt-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;}
+.nt-search{background:var(--panel);color:var(--fg);border:1px solid var(--border);font-family:var(--font);font-size:14px;padding:3px 6px;width:22ch;}
+.nt-search:focus{outline:1px solid var(--accent);}
+.nt-title{font-size:15px;} .nt-meta{margin-bottom:8px;}
+.nt-text{white-space:pre-wrap;line-height:1.4;} .nt-link{text-decoration:underline dotted;color:var(--accent);}
+
+/* ---- options ---- */
+.op-head{margin:6px 0;}
+.op-slot{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;padding:2px 0;}
+.op-slot-text{min-width:54ch;}
+.op-auto{margin-top:4px;}
+.op-text{display:block;width:min(640px,100%);box-sizing:border-box;margin:6px 0;background:var(--panel);color:var(--fg);
+  border:1px solid var(--border);font:12px var(--font);padding:6px;resize:vertical;}
+.op-msg{margin-top:10px;} .op-ver{margin-top:18px;font-size:12px;}
+body.cinematic #tabs{visibility:hidden;}
+#cinema{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:background 6s;}
+#cinema pre{color:var(--fg);}
+#cinema .cin-msg{max-width:640px;text-align:center;min-height:3em;padding:0 16px;}
+body.dawn #cinema pre{color:#b07a10;}
+/* shop rows (js/core/ui.js `ware` choices): name left, price right, the stat change underneath */
+.dlg-choices.dlg-wares{display:flex;flex-direction:column;align-items:stretch;gap:2px;}
+.btn.ware{display:grid;grid-template-columns:1fr auto;column-gap:3ch;text-align:left;width:100%;padding:1px 4px;}
+.btn.ware .w-price{text-align:right;white-space:nowrap;}
+.btn.ware .w-note{grid-column:1 / -1;color:var(--dim);font-size:.92em;}
+.btn.ware.cant .w-name,.btn.ware.cant .w-price{opacity:.55;}
+.dlg-wares > .btn:not(.ware){align-self:flex-start;}
+/* the [ ] brackets would become grid columns in a ware row: draw the row's edge instead */
+.btn.ware::before,.btn.ware::after{content:none;display:none;}
+.btn.ware{border-left:2px solid var(--border);padding-left:1ch;}
+.btn.ware:hover{border-left-color:var(--accent);}
+.btn.ware{grid-template-columns:minmax(24ch,1fr) minmax(0,max-content);}
+.btn.ware .w-price{white-space:normal;max-width:30ch;}
+/* find cards (js/core/ui.js ui.found): first time you get a piece of gear, a tool, a carried item or a keepsake */
+#finds{position:fixed;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;}
+.find-card{background:var(--panel);border:1px solid var(--ff);box-shadow:0 0 0 3px #000,0 0 24px #0008;padding:10px 16px;min-width:30ch;max-width:52ch;cursor:pointer;transition:opacity 1s;}
+.find-card.fade{opacity:0;}
+.find-head{color:var(--ff);margin-bottom:4px;} .find-art{margin:4px 0;color:var(--fg);} .find-name{color:var(--accent);} .find-desc{color:var(--fg);margin-top:4px;white-space:pre-wrap;}
+/* a find card never blocks what's under it (it once sat over the options' save button); it fades on its own */
+#finds,.find-card{pointer-events:none;}
+.find-card .find-x{pointer-events:auto;float:right;margin:-4px -8px 0 8px;color:var(--dim);}
+.find-card .find-x:hover{color:var(--accent);}
+/* hotkey labels (ui.hotkey): the key in front of the button, '2 [ low fire ]'; in a shop row, in front of the name */
+.btn[data-key]::before{content:attr(data-key) ' [ ';}
+.btn.ware .w-name[data-key]::before{content:attr(data-key) '  ';color:var(--dim);}
