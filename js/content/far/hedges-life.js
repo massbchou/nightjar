@@ -1,0 +1,88 @@
+// WHAT LIVES IN THE FAR HEDGES, and what a trip there pays (docs/wiki/74-far-ground.md, release 1). Spiders, hounds and nests are the maze's own
+// (TWL.mazeOnes); the hedge hog and the old hog are here; the peacock is hedges-peacock.js, the big one hedges-boss.js. Every number of theirs is in N.
+(function () {
+  const FAR = G.farground, W = G.world, TWL = G.twilight, L = TWL.life, fx = W.fx, AS = W.CELL_ASPECT, T = FAR.themes.hedges, BUG = 'gloambeetle';
+  const N = T.N = { level: 1.55, rare: 1.15, step: 0.05,   // level: hp and damage over the maze's (1.15 until the owner, 35 atk 24 def, was "absolutely curbstomping everything", 2026-12-28); rare: the same for the rare places, tuned on their own; step: more for each later place you've beaten
+    hog: { hp: 125, def: 4, butt: 22, tell: 0.55, every: 2.6, pace: 0.68, notice: 14, blows: 3, curl: 0.65, roll: 44, bat: 62, secs: 3.2, hit: 50, throw: 6, floor: 0.7, others: 90, rows: 7 }, old: { hp: 5, mul: 1.25, pace: 0.8, notice: 40 },
+    // tell: from the tail opening to the blow. shield: half the arc its open tail covers; wide: half the fan that's hit. near: it backs off closer than this; from: where it opens its tail
+    peacock: { hp: 120, def: 4, hit: 54, tell: 1.3, warn: 0.5, open: 1.9, every: 1.5, first: 0.7, notice: 30, near: 10, from: 22, reach: 26, wide: 0.7, shield: 1.35, front: 0.25, back: 1.5, dazed: 0.9, pace: 0.62, off: 0.5, beetle: 0.5, call: 40 },
+    mark: { hp: 1.4, mul: 0.9 }, hound: { hp: 0.75, mul: 0.65 }, spider: { hp: 0.8, mul: 0.6 }, chance: { twspider: 0.055, twhound: 0.045, twnest: 0.09, farhog: 0.08, farpeacock: 0.08 } };   // hound, spider: against the maze's, because you meet four times as many out here
+  // What lies about, drops and is in chests is a bit under half of what it was until 2026-12-29, and the finished job doubles it (FAR.terms, trip.js): a full clear with the job pays
+  // the same as before, the job is about two thirds of a usual run, and a full clear without it is well under half (the owner's numbers: 74-far-ground.md, "What a trip pays")
+  T.pay = { twcutting: 3, twsilk: 2, [BUG]: 3, ff: 82000 }; T.payFor = { boss: { twcutting: 3, twsilk: 3 }, hunt: { twcutting: 2, twsilk: 1 }, collect: { twcutting: 1, twsilk: 1 }, rescue: { twcutting: 2, twsilk: 3 } };   // by how long they take: collect 2 to 3 minutes, hunt 3, boss and rescue 5
+  T.heap = { twcutting: '♣', twsilk: '@' };   // how each looks lying in the right pan of the scales
+  T.extra = ['twcutting', 'twsilk'];   // extra: what a modifier's materials are, in turn
+  T.payMore = () => (G.flag('twBedding') ? { twcutting: 1 } : null);   // Clement's bedding
+  T.sheet = { id: 'twilight', label: 'the weighing yard', lx: 85, ly: 35, art: { x: 87, y: 29, color: '#6cbc68', colors: { '=': '#d8b060', '◊': '#ffecbe', '/': '#8a6c3a', '\\': '#8a6c3a', '_': '#d8b060', '║': '#a8a4bc' }, rows: ['.♣.       .♣.', '♣ ====◊==== ♣', '♣ / \\ ║ / \\ ♣', '♣ \\_/ ║ \\_/ ♣', '♣♣    ║    ♣♣'] } };   // the scales, as that is where it takes you
+  T.jobs = { boss: 'Find the big nest and kill whatever lives there.', hunt: 'Kill three marked packs. Each one has a light hanging over it.', collect: 'Cut five wild shoots. Cutting one is loud, so creatures will come.', rescue: 'Find the lost gardener and walk them to the way out.' };
+  // the same in the side panel, as short as it goes
+  T.todo = { boss: 'Find the big nest and kill what lives there.', hunt: 'Find and kill three marked packs.', collect: 'Find and cut five wild shoots.', rescue: 'Find the lost gardener and cut them loose.', out: 'Walk the gardener to the way out.', done: 'Walk back to the gap you came in by. You keep it all once you\'re out.', doneOut: 'Go out through the gap. You keep it all once you\'re out.' };
+  // one roll: which kind of chest, and how much from where in its band the roll fell. Mostly a little; one in twelve is worth going out of your way for
+  T.chest = (k) => { const s = (a, b) => (k - a) / (b - a); return k < 0.1 ? { twcutting: 1 } : k < 0.2 ? { twsilk: 1 } : k < 0.4 ? { [BUG]: 1 + Math.floor(s(0.2, 0.4) * 2) } : k < 0.92 ? { ff: 7500 + Math.round(s(0.4, 0.92) * 95) * 170 } : { twcutting: 2 + Math.floor(s(0.92, 1) * 2), twsilk: 1 + Math.floor(k * 1000) % 2 }; };
+  T.level = (rare) => { const RL = G.realm; return (rare ? N.rare : N.level) + N.step * ['lich', 'knights', 'urghast', 'minotaur', 'hydra', 'yeti', 'queen', 'giant', 'dragon'].filter((k) => RL.dead(k)).length; };
+
+  // ---------------------------------------------------------------- the hedge hog: leaves you alone until you come close. Hurt it, and where there's room
+  // it rolls up and comes at you, bouncing off the hedges. Blows don't hurt the ball: they send it off the way you're facing, into whatever is there
+  const HOG = { r: ['  .♣♣♣♣._ ', ' (♣♣♣♣♣ °\\', '  ||~~||~"'], l: [' _.♣♣♣♣.  ', '/° ♣♣♣♣♣) ', '"~||~~||  '] }, OLD = { r: ['    .♣♣♣♣♣♣♣._   ', '  .♣♣♣♣♣♣♣♣♣♣♣\\_ ', ' (♣♣♣♣♣♣♣♣♣♣♣ °  \\', '  \\♣♣♣♣♣♣♣♣♣_____/', '   |_|~~~~|_| V   '], l: ['   _.♣♣♣♣♣♣♣.    ', ' _/♣♣♣♣♣♣♣♣♣♣♣.  ', '/  ° ♣♣♣♣♣♣♣♣♣♣♣) ', '\\_____♣♣♣♣♣♣♣♣♣/  ', '   V |_|~~~~|_|   '] };
+  const BALL = [[' .♣♣♣. ', '(♣♣♣♣♣)', ' \'♣♣♣\' '], [' .♣♣~. ', '(♣~♣♣♣)', ' \'♣♣~\' ']], LEAF = (c) => (c === '♣' ? '#6cbc68' : c === '°' ? '#fff4c0' : null);
+  const room = (z, c) => { let n = 1; for (const s of [1, -1]) for (let k = 1; k < 9 && L.open(z, c.x, c.y + s * k); k++) n++; return n; };
+  const hogDef = { heeds: (e) => !!e.engaged, dayOk: true, spriteWhole: true, noSting: true, glyph: 'h', color: '#b08a68', def: N.hog.def, atk: 0, speed: 1, sight: 12, drops: {}, spriteColor: LEAF,
+    onFlash: (e) => { e.stun = e.st === 'ball' ? 0 : 0.8; },
+    onDamage: (e, n, o, z) => { if (e.st === 'graze' || !e.st) e.st = 'walk'; if (e.st !== 'ball') { e.sore = (e.sore || 0) + 1; return n; } if (o && o.src && o.src !== 'melee') return n * 0.3; const [a, b] = W.facing(); e.vx = a * N.hog.bat; e.vy = b * N.hog.bat / AS; e.go = 1; e.batted = true; z.float(e.x, e.y, 'tok', '#c8f0a8', 0.6); fx.bits(z, e.x, e.y, { n: 8, glyphs: ',;\'', colors: ['#6cbc68', '#a4e48c'], speed: 20, life: 0.5, up: 4 }); return 0; }, ai: hogAi };
+  G.registerEnemy(Object.assign({ id: 'farhog', name: 'hedge hog', hp: N.hog.hp, desc: 'A hog as big as a pony, with half a hedge growing on its back. It leaves you alone if you keep your distance.' }, hogDef));
+  G.registerEnemy(Object.assign({ id: 'faroldhog', name: 'old hedge hog', hp: N.hog.hp * N.old.hp, desc: 'A very old hedge hog, with so much hedge on it that you can hardly see the hog.' }, hogDef));
+  function hogAi(e, z, dt) {
+    const H = N.hog, p = z.player, old = e.enemy === 'faroldhog', d = L.sd(e, p), see = z.los[e.y * z.w + e.x] === 1; if (!e.st) e.st = 'graze'; e.cd = Math.max(0, (e.cd || 0) - dt);
+    if (e.st !== 'ball') L.pose(e, (old ? OLD : HOG)[p.x >= e.x ? 'r' : 'l'], old ? 8 : 5, old ? 3 : 1);
+    if (e.st === 'graze') { e.engaged = false; if (e.rung || (see && d < (old ? N.old.notice : H.notice) * G.tune('seen', 1))) { e.st = 'walk'; z.float(e.x, e.y - 1, old ? 'HRONNNK' : 'hronk', '#d8b090', 0.9); return; } if (e.roams) roam(e, z, dt); return; }
+    e.engaged = true;
+    if (e.st === 'curl') { e.engaged = true; if ((e.t -= dt) > 0) return; const a = Math.atan2((p.y - e.y) * AS, p.x - e.x); e.st = 'ball'; e.t = H.secs; e.vx = Math.cos(a) * H.roll; e.vy = Math.sin(a) * H.roll / AS; e.go = 1; e.fx = e.x; e.fy = e.y; e.sore = 0; e.batted = false; e.ow = new Set(); return; }
+    if (e.st === 'ball') return roll(e, z, dt);
+    const lost = !see && (z.dmap[e.y * z.w + e.x] < 0 || z.dmap[e.y * z.w + e.x] > 70); e.away = lost ? (e.away || 0) + dt : 0; if (e.away > 2) { e.st = 'graze'; e.away = 0; e.rung = false; return; }
+    if (e.st === 'butt') { if ((e.t -= dt) <= 0) e.st = 'walk'; return; }
+    if (!old && e.sore >= H.blows && room(z, e) >= H.rows) { e.st = 'curl'; e.t = H.curl; L.pose(e, BALL[0], 3, 1); z.float(e.x, e.y - 1, 'hup', '#d8b090', 0.6); return; }
+    if (L.gap(e, p) <= 2 && e.cd <= 0 && L.mayHit(z) && !(z.mz.hogT > 0)) { const cells = L.patch(z, { x: p.x, y: p.y }, old ? 5 : 3, old ? 2 : 1); e.st = 'butt'; e.t = H.tell + 0.25; e.cd = H.every; z.mz.hogT = H.tell + 0.3; e.mark = z.telegraph(cells, H.tell + (old ? 0.15 : 0), () => { if (e.dead || e.stun > 0) return; if (L.onYou(z, cells) && L.mayHit(z)) L.hurt(H.butt * (old ? 1.6 : 1), old ? 'the old hedge hog' : 'a hedge hog', e, { knock: { dx: Math.sign(p.x - e.x) || 1, dy: 0, n: 1 } }); }, '#d8b090'); return; }
+    if (L.gap(e, p) > 1) L.walk(e, z, dt, L.you() * (old ? N.old.pace : H.pace));
+  }
+  // rolling: loses its way slowly, turns back off every hedge, and hurts what it runs over (creatures too, if you sent it)
+  function roll(e, z, dt) {
+    const H = N.hog, p = z.player; e.t -= dt; e.go = Math.max(0, e.go - dt / H.secs * 0.8); e.spin = (e.spin || 0) + dt * 12 * e.go; L.pose(e, BALL[Math.floor(e.spin) % 2], 3, 1); e.owT = Math.max(0, (e.owT || 0) - dt);
+    if (e.t <= 0 || e.go < 0.12) { e.st = 'walk'; e.cd = 0.8; L.put(e, L.ground(z, e, e.x, e.y)); return; }
+    const n = Math.max(1, Math.ceil(Math.hypot(e.vx, e.vy * AS) * e.go * dt)); for (let k = 0; k < n; k++) {
+      const x = e.fx + e.vx * e.go * dt / n, y = e.fy + e.vy * e.go * dt / n, sx = Math.sign(e.vx), sy = Math.sign(e.vy), hx = e.vx && !L.open(z, Math.round(x + sx * 3), e.y), hy = e.vy && !L.open(z, e.x, Math.round(y + sy)); if (hx) e.vx = -e.vx; if (hy) e.vy = -e.vy; if (hx || hy) { fx.bits(z, e.x, e.y, { n: 7, glyphs: ',;\'', colors: ['#6cbc68', '#4e9458'], speed: 18, life: 0.5, up: 4 }); fx.shake(z, 1, 0.12); continue; }
+      const c = { x: Math.round(x), y: Math.round(y) }; if (!L.open(z, c.x, c.y)) { e.vx = -e.vx; e.vy = -e.vy; continue; }
+      if (Math.abs(c.x - p.x) <= 3 && Math.abs(c.y - p.y) <= 1) { if (e.owT <= 0 && !e.batted && L.mayHit(z)) { e.owT = 0.9; if (L.hurt(H.hit, 'a rolling hedge hog', e, { knock: { dx: sx || 1, dy: 0, n: H.throw / 3 }, down: H.floor }) > 0) { z.float(p.x, p.y - 1, 'WHUMP', '#ffb070', 0.9); fx.shake(z, 4, 0.3); fx.bits(z, p.x, p.y, { n: 18, glyphs: ',;\'*', colors: ['#6cbc68', '#d8b090'], speed: 34, life: 0.6, up: 7 }); W.logOnce('farhog:run', 'The hog rolls right over you and knocks you flat. You can get out of its way, or hit it to send it back.', 'c-bad'); } } e.vx = -e.vx; e.vy = -e.vy; if (e.batted) { e.vx *= -1; e.vy *= -1; const q = { x: c.x, y: c.y }; if (q.x === p.x && q.y === p.y) { e.fx = x; e.fy = y; } } else break; }
+      e.fx = x; e.fy = y; e.x = c.x; e.y = c.y;
+      if (e.batted) for (const o of FAR.foes(z)) if (o !== e && !e.ow.has(o) && !o.hidden && W.spriteCells(o.sprite ? o : Object.assign({}, o, { sprite: ['x'], spriteAnchor: { x: 0, y: 0 } })).some((q) => Math.abs(q.x - c.x) <= 3 && Math.abs(q.y - c.y) <= 1)) { e.ow.add(o); W.damageEnemy(o, H.others, { src: 'hog' }); W.logOnce('farhog:hit', 'The rolling hog runs over another creature.', 'c-good'); }
+    }
+  }
+  // the one that walks the ways: from place to place, by the shortest way
+  function roam(e, z, dt) { if (!e.to || e.way[e.y * z.w + e.x] <= 3) { const l = z.far.places.filter((q) => q.kind !== 'start'), q = l[Math.floor(Math.random() * l.length)], c = z.far.spotIn(q, 3, 1) || { x: e.x, y: e.y }; e.to = c; e.way = FAR.flow(z, [c]); } e.mv = Math.min(2, (e.mv || 0) + dt * 13); while (e.mv >= 1) { const at = e.way[e.y * z.w + e.x]; let b = null, v = at < 0 ? 1e9 : at; for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = e.way[(e.y + c) * z.w + e.x + a]; if (n >= 0 && n < v) { v = n; b = [a, c]; } } if (!b) { e.to = null; e.mv = 0; return; } e.x += b[0]; e.y += b[1]; e.mv -= b[1] ? AS : 1; } }
+
+  // ---------------------------------------------------------------- the packs
+  const hog = (z, id, at, o) => z.spawn(Object.assign({ kind: 'enemy', enemy: 'farhog', id, x: at.x, y: at.y }, o)), M = TWL.mazeOnes, off = (z, at, dx) => { for (const s of [1, -1]) for (let k = Math.abs(dx); k > 3; k--) { const x = at.x + s * k; if (L.open(z, x, at.y)) return { x, y: at.y }; } return at; };
+  const hounds = (z, id, at, o) => { const l = M.hounds(z, id, at, o).filter(Boolean); for (const e of l) { e.hp = e.maxHp = Math.round(e.maxHp * N.hound.hp); e.mul = (e.mul || 1) * N.hound.mul; } return l; };
+  const spider = (z, id, at, o) => { const e = M.spider(z, id, at, o); if (e) { e.hp = e.maxHp = Math.round(e.maxHp * N.spider.hp); e.mul = (e.mul || 1) * N.spider.mul; } return e; };
+  const peacock = (z, id, at, o) => z.spawn(Object.assign({ kind: 'enemy', enemy: 'farpeacock', id, x: at.x, y: at.y }, o));
+  const one = { spider: (z, id, at) => [spider(z, id, at)], hog: (z, id, at) => [hog(z, id, at)], hounds: (z, id, at) => hounds(z, id, at), nest: (z, id, at) => [M.nest(z, id, at)], peacock: (z, id, at) => [peacock(z, id, at)] };
+  const PACKS = { 0: [['hog'], ['hog'], ['spider'], ['peacock']], 1: [['spider'], ['spider'], ['hog'], ['hog'], ['hog'], ['hounds']], 2: [['spider', 'spider'], ['peacock', 'hog'], ['hog', 'hog'], ['hounds'], ['nest'], ['peacock', 'spider']], 3: [['nest', 'spider'], ['peacock', 'hog', 'spider'], ['peacock', 'hounds'], ['nest', 'hog']] };
+  T.life = { loud: 1.6, wade: 0.62, bootCost: 40000,
+    foes(z, at, tier, id, r) { const l = PACKS[tier], p = l[Math.min(l.length - 1, Math.floor(r() * l.length))]; return p.flatMap((k, i) => one[k](z, id + 'abc'[i], i ? off(z, at, 10) : { x: at.x, y: at.y })).filter(Boolean); },
+    // what is marked: any of these, each time, by chance
+    marked(z, at, k, r) { const id = 'far_m' + k, H = { name: 'marked hedge hog' }, S = { name: 'marked hedge spider' }, D = { name: 'marked clipped hound' }, K = { name: 'marked clipped peacock' }, l = [() => [hog(z, id, at, H), hog(z, id + 'b', off(z, at, 11), H)], () => hounds(z, id, at, D), () => [M.nest(z, id, at, { name: 'marked nest' }), spider(z, id + 's', off(z, at, 10), S)], () => [spider(z, id, at, S), spider(z, id + 's', off(z, at, 10), S)], () => [hog(z, id, at, H), spider(z, id + 's', off(z, at, 11), S)], () => [M.nest(z, id, at, { name: 'marked nest' }), hog(z, id + 'b', off(z, at, 11), H)], () => [peacock(z, id, at, K), hog(z, id + 'b', off(z, at, 11), H)], () => [peacock(z, id, at, K), ...hounds(z, id + 'd', off(z, at, 12), D)]][Math.floor(r * 8)]().filter(Boolean); for (const e of l) { e.hp = e.maxHp = Math.round(e.maxHp * N.mark.hp); e.mul = (e.mul || 1) * N.mark.mul; e.marked = true; } return l; },
+    wanderer: (z, at, id) => z.spawn({ kind: 'enemy', enemy: 'faroldhog', id, x: at.x, y: at.y, roams: true, mul: N.old.mul }), wandererDrops: { twcutting: 1, twsilk: 1 },
+    boss: (z, at) => FAR.longlegs(z, at),
+    spied: { boss: 'That\'s the big nest, and it looks empty from here.', hunt: 'There\'s a light over that pack, so it\'s one of the three.', collect: 'That\'s one of the wild shoots.', rescue: 'That\'s the gardener, tied up in web.', out: 'That gap in the hedge is the way out.' },
+    lost: { name: 'a lost gardener', desc: 'A gardener tied up in web, waving at you with the one hand they\'ve got free.', with: 'The gardener you\'re rescuing, who is following you and still talking.', freed: '"Oh, thank goodness!" says the gardener, who follows you and won\'t stop talking, so everything nearby can hear you both.', behind: 'This is the way out, but you need the gardener with you.', wait: 'The gardener hides behind a bush until the danger has gone.', up: 'The gardener comes out again and catches up with you.', guard: 'Cutting the web has woken something up, and it\'s coming.', out: '"Thank you! I\'m never working on a hedge again," says the gardener, and runs out through the gap.' },
+    collect: { name: 'a wild shoot', desc: 'A bright green shoot as tall as you. It makes a loud snap when you cut it.', glyph: 'ψ', color: '#c8ff80', taken(e, z) { let n = T.life.rouse(z, e, 60, 2); if (!n && Math.random() < 0.5) n = FAR.ambush(z, { x: e.x + (Math.random() < 0.5 ? -30 : 30), y: e.y }, 1, Math.random()).length;   // nobody near enough to hear: half the time somebody comes anyway
+      W.log(n ? 'You cut the shoot, and something nearby hears the snap.' : 'You cut the shoot, and nothing seems to have heard.', n ? 'c-bad' : 'c-good'); } },
+    rouse(z, at, r, most) { let n = 0; for (const e of FAR.foes(z).filter((o) => ['farhog', 'faroldhog', 'farpeacock'].includes(o.enemy))) if (n < most && e.st !== 'walk' && L.sd(e, at) <= r) { e.rung = true; n++; } return n + (n < most ? TWL.mazeStir(z, at, r, most - n) : 0); },
+    drops(e) { const c = N.chance[e.enemy]; if (e.enemy === 'faroldhog') return T.life.wandererDrops; if (!c || Math.random() >= c * (1 + (((FAR.trip() || {}).eff || {}).more || 0)) * (e.rung ? 1.6 : 1)) return { ff: 750 + Math.floor(Math.random() * 700) }; return { [e.enemy === 'twspider' || e.enemy === 'twnest' ? 'twsilk' : 'twcutting']: 1, ff: 750 }; },
+    frame(z, dt) {
+      TWL.mazeFrame(z, dt);   // runs its own two clocks down
+      const s = z.mz; s.leapT = s.houndT = s.hogT = Math.max(s.leapT || 0, s.houndT || 0, (s.hogT || 0) - dt, 0);   // one big blow at a time, whoever's it is: one clock for all three
+    },
+    enter(z, A, t, r) { let n = 0; const l = A.places.filter((q) => q.kind !== 'start' && q.kind !== 'spot'); for (let k = 0; k < 60 && n < 5; k++) { const q = l[Math.floor(r() * l.length)], c = A.spotIn(q, 2, 1); if (!c || t.used['g' + n]) { if (c) n++; continue; } const u = 'g' + n++; z.spawn({ kind: 'twguide', id: 'far_' + u, x: c.x, y: c.y, onStep: (e, zz) => { FAR.trip().used[u] = true; zz.remove(e); FAR.find(zz, BUG, 1, e); W.log('You catch the beetle.', 'c-good'); } }); } }
+  };
+  T.boothCost = 25000; T.bootCost = 40000;
+})();
